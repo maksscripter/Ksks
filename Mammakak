@@ -1,0 +1,32 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+local HITBOX_RADIUS = 15 -- радиус действия
+local DAMAGE = 25 -- урон
+
+-- Функция атаки
+local function attackNearbyNPCs()
+    local character = player.Character
+    if not character then return end
+
+    local root = character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+
+    for _, npc in pairs(workspace:GetChildren()) do
+        if npc:IsA("Model") and npc:FindFirstChild("Humanoid") and npc:FindFirstChild("HumanoidRootPart") and npc ~= character then
+            local distance = (npc.HumanoidRootPart.Position - root.Position).Magnitude
+            if distance <= HITBOX_RADIUS then
+                npc.Humanoid:TakeDamage(DAMAGE)
+            end
+        end
+    end
+end
+
+-- Активация по клавише F
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.KeyCode == Enum.KeyCode.F then
+        attackNearbyNPCs()
+    end
+end)
